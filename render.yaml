@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: coin-dekho
+    runtime: docker
+    region: singapore
+    plan: free
+    healthCheckPath: /api/diagnostics
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SQLITE_DB_PATH
+        value: /app/data/coinsvigil.db

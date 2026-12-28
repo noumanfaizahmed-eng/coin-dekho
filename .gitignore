@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+data/
+.env
+.env.local
+.env.*.local
+*.log
+*.tsbuildinfo
+android/build/
+android/*.jks
+android/*.keystore

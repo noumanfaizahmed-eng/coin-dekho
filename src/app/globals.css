@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+html[data-theme='dark'] {
+  --bg-canvas: 11 14 17;
+  --bg-surface: 18 22 28;
+  --bg-elevated: 30 35 41;
+  --bg-border: 37 43 52;
+  --bg-border-strong: 50 59 71;
+  --text-primary: #eaecef;
+  --text-secondary: #848e9c;
+  color-scheme: dark;
+}
+
+html[data-theme='light'] {
+  --bg-canvas: 245 247 250;
+  --bg-surface: 255 255 255;
+  --bg-elevated: 240 242 245;
+  --bg-border: 226 232 240;
+  --bg-border-strong: 203 213 225;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  color-scheme: light;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: rgb(var(--bg-canvas));
+    color: var(--text-primary);
+    @apply antialiased;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--bg-border-strong)) transparent;
+  }
+}
+
+html[data-theme='light'] .text-white {
+  color: #0f172a !important;
+}
+html[data-theme='light'] .text-slate-100,
+html[data-theme='light'] .text-slate-200 {
+  color: #1e293b !important;
+}
+html[data-theme='light'] .text-slate-300 {
+  color: #334155 !important;
+}
+html[data-theme='light'] .text-slate-400 {
+  color: #475569 !important;
+}
+html[data-theme='light'] .text-slate-500 {
+  color: #64748b !important;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.card {
+  @apply bg-charcoal-900 border border-charcoal-700/90 rounded-xl;
+}
+
+.input-dark {
+  @apply bg-charcoal-950 border border-charcoal-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand transition;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand hover:brightness-110 text-[#0B0E11] text-sm font-semibold px-4 py-2 transition disabled:opacity-50;
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-charcoal-800 hover:bg-charcoal-700 border border-charcoal-600/80 text-slate-200 text-sm font-medium px-3.5 py-2 transition disabled:opacity-50;
+}
+
+.btn-danger {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-bear/15 hover:bg-bear/25 border border-bear/40 text-bear text-sm font-medium px-3.5 py-2 transition disabled:opacity-50;
+}

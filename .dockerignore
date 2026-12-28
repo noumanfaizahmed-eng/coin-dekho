@@ -1,0 +1,7 @@
+node_modules
+.next
+android/build
+data
+.git
+.env.local
+*.log

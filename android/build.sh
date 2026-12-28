@@ -10,15 +10,16 @@ OUT_DIR="$ROOT/build"
 KEYSTORE="$ROOT/coindekho-release.jks"
 APK_OUT="$APP_ROOT/public/downloads/CoinDekho.apk"
 
-echo "[1/5] Preparing clean build directory..."
+echo "[1/5] Preparing clean standalone build directory..."
 rm -rf "$OUT_DIR"
-mkdir -p "$OUT_DIR/gen" "$OUT_DIR/obj" "$OUT_DIR/dex" "$APP_ROOT/public/downloads"
+mkdir -p "$OUT_DIR/gen" "$OUT_DIR/obj" "$OUT_DIR/dex" "$APP_ROOT/public/downloads" "$ROOT/assets"
 
-echo "[2/5] Compiling resources with aapt2..."
+echo "[2/5] Compiling resources + bundled assets with aapt2..."
 "$BUILD_TOOLS/aapt2" compile --dir "$ROOT/res" -o "$OUT_DIR/res.zip"
 "$BUILD_TOOLS/aapt2" link \
   -I "$PLATFORM" \
   --manifest "$ROOT/AndroidManifest.xml" \
+  -A "$ROOT/assets" \
   -o "$OUT_DIR/unaligned.apk" \
   --java "$OUT_DIR/gen" \
   --auto-add-overlay \
@@ -57,4 +58,4 @@ fi
 "$BUILD_TOOLS/apksigner" verify --print-certs "$APK_OUT"
 ls -lh "$APK_OUT"
 sha256sum "$APK_OUT"
-echo "SUCCESS: Built signed APK at $APK_OUT"
+echo "SUCCESS: Built standalone signed APK at $APK_OUT"

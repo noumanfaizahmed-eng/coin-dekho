@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Coin Dekho</title>
+  <style>
+    :root, html[data-theme="dark"] {
+      --bg: #0b0e11;
+      --surface: #12161c;
+      --elevated: #1e2329;
+      --border: #252b34;
+      --text: #eaecef;
+      --muted: #848e9c;
+      --gold: #f0b90b;
+      --bull: #0ecb81;
+      --bear: #f6465d;
+    }
+    html[data-theme="light"] {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --elevated: #edf0f5;
+      --border: #d8dee6;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 78px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      height: 54px; padding: 0 14px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; color: var(--text); }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bull); box-shadow: 0 0 8px var(--bull); }
+    .brand-dot.err { background: var(--bear); box-shadow: none; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 999px;
+      background: var(--elevated); border: 1px solid var(--border); color: var(--text);
+    }
+    .btn {
+      border: 0; border-radius: 10px; padding: 9px 13px; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-gold { background: var(--gold); color: #0b0e11; }
+    .btn-sec { background: var(--elevated); color: var(--text); border: 1px solid var(--border); }
+    .btn-red { background: rgba(246,70,93,.15); color: var(--bear); border: 1px solid rgba(246,70,93,.35); }
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
+    main { padding: 12px; max-width: 720px; margin: 0 auto; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px; margin-bottom: 12px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .kpi-label { font-size: 11px; color: var(--muted); }
+    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .section-title {
+      font-size: 14px; font-weight: 700; margin: 0 0 10px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .row:last-child { border-bottom: 0; padding-bottom: 2px; }
+    .row-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 50%; object-fit: cover;
+      background: var(--elevated); flex-shrink: 0; display: inline-flex;
+      align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #0b0e11;
+    }
+    .sym { font-weight: 700; font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-family: ui-monospace, monospace; }
+    .bull { color: var(--bull); }
+    .bear { color: var(--bear); }
+    .gold { color: var(--gold); }
+    .ticker { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .ticker-card {
+      min-width: 128px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 9px 10px; flex-shrink: 0; cursor: pointer;
+    }
+    .input {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 13px;
+    }
+    .input:focus { outline: none; border-color: var(--gold); }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .chip {
+      padding: 6px 11px; font-size: 12px; font-weight: 600; border-radius: 999px;
+      background: var(--elevated); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    }
+    .chip.active { background: rgba(240,185,11,.16); border-color: var(--gold); color: var(--gold); }
+    nav.bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      height: 66px; background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+    }
+    nav.bottom button {
+      background: none; border: 0; color: var(--muted); font-size: 10px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer;
+    }
+    nav.bottom button.active { color: var(--gold); }
+    nav.bottom svg { width: 20px; height: 20px; }
+    .toast-host {
+      position: fixed; left: 12px; right: 12px; bottom: 76px; z-index: 60;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto; background: var(--surface); border: 1px solid var(--gold);
+      border-radius: 14px; padding: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.55);
+      display: flex; gap: 10px; align-items: flex-start; cursor: pointer;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.72);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .modal {
+      width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface); border-top: 1px solid var(--border);
+      border-radius: 18px 18px 0 0; padding: 16px;
+    }
+    canvas.chart { width: 100%; height: 220px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; display: block; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .hide { display: none !important; }
+    .badge { padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 700; background: var(--elevated); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span id="statusDot" class="brand-dot"></span>
+      <span>Coin Dekho</span>
+      <span class="pill" style="font-size:9px;padding:2px 6px;color:var(--gold);border-color:rgba(240,185,11,.4)">STANDALONE</span>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <span id="pulsePill" class="pill">—</span>
+      <button class="btn btn-gold btn-sm" onclick="openNewAlertModal()">+ Alert</button>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <nav class="bottom">
+    <button id="tab-dashboard" class="active" onclick="setTab('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Home
+    </button>
+    <button id="tab-markets" onclick="setTab('markets')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+      Markets
+    </button>
+    <button id="tab-alerts" onclick="setTab('alerts')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      Alerts
+    </button>
+    <button id="tab-watchlist" onclick="setTab('watchlist')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Watch
+    </button>
+    <button id="tab-settings" onclick="setTab('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Settings
+    </button>
+  </nav>
+
+  <div id="toastHost" class="toast-host"></div>
+  <div id="modalRoot"></div>
+
+<script>
+(function(){
+  const BINANCE_LIST = 'https://www.binance.com/bapi/defi/v1/public/wallet-direct/buw/wallet/cex/alpha/all/token/list';
+  const BINANCE_INFO = 'https://www.binance.com/bapi/defi/v1/public/alpha-trade/get-exchange-info';
+  const BINANCE_KLINES = 'https://www.binance.com/bapi/defi/v1/public/alpha-trade/klines';
+  const hasBridge = () => typeof window.CoinBridge !== 'undefined';
+
+  // Local persistent state
+  const store = {
+    get(k, d){ try { const v = localStorage.getItem('cd_' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v){ try { localStorage.setItem('cd_' + k, JSON.stringify(v)); } catch {} }
+  };
+
+  let state = {
+    tab: 'dashboard',
+    coins: [],
+    coinMap: new Map(),
+    pairMap: {},
+    logos: {},
+    snapshots: {},
+    lastSync: 0,
+    error: '',
+    search: '',
+    chain: 'ALL',
+    move: 'all',
+    sortKey: 'volume24h',
+    alerts: store.get('alerts', []),
+    history: store.get('history', []),
+    watchlist: store.get('watchlist', []),
+    settings: Object.assign({
+      theme: 'dark',
+      pollSec: 20,
+      soundEnabled: true,
+      telegramEnabled: false,
+      telegramBotToken: '',
+      telegramChatId: ''
+    }, store.get('settings', {})),
+    activeDetailId: null,
+    detailTf: '1h',
+    detailKlines: []
+  };
+
+  document.documentElement.setAttribute('data-theme', state.settings.theme || 'dark');
+
+  function fmtPrice(n){
+    n = Number(n) || 0;
+    if (n === 0) return '$0.00';
+    if (n >= 1000) return '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    if (n >= 1) return '$' + n.toFixed(4).replace(/\.?0+$/, '');
+    if (n >= 0.01) return '$' + n.toFixed(5).replace(/\.?0+$/, '');
+    if (n >= 0.0001) return '$' + n.toFixed(7).replace(/\.?0+$/, '');
+    return '$' + n.toPrecision(4);
+  }
+  function fmtUsd(n){
+    n = Number(n) || 0;
+    if (Math.abs(n) >= 1e9) return '$' + (n/1e9).toFixed(2) + 'B';
+    if (Math.abs(n) >= 1e6) return '$' + (n/1e6).toFixed(2) + 'M';
+    if (Math.abs(n) >= 1e3) return '$' + (n/1e3).toFixed(1) + 'K';
+    return '$' + n.toFixed(0);
+  }
+  function fmtPct(n){ n = Number(n) || 0; return (n >= 0 ? '+' : '') + n.toFixed(2) + '%'; }
+  function relTime(ts){
+    const s = Math.max(0, Math.floor((Date.now() - ts)/1000));
+    if (s < 60) return s + 's ago';
+    if (s < 3600) return Math.floor(s/60) + 'm ago';
+    if (s < 86400) return Math.floor(s/3600) + 'h ago';
+    return Math.floor(s/86400) + 'd ago';
+  }
+  function alphaUrl(chain, ca){
+    if (chain && ca) return 'https://www.binance.com/en/alpha/' + encodeURIComponent(chain.toLowerCase()) + '/' + encodeURIComponent(ca);
+    return 'https://www.binance.com/en/alpha';
+  }
+  function avatarBg(sym){
+    const c = ['#F0B90B','#0ECB81','#3B82F6','#EC4899','#14B8A6','#8B5CF6'];
+    let h = 0; for (let i=0;i<(sym||'').length;i++) h = (h*31 + sym.charCodeAt(i))>>>0;
+    return c[h % c.length];
+  }
+  function esc(s){ return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+  function openBinance(url){
+    if (hasBridge()) window.CoinBridge.openUrl(url);
+    else window.open(url, '_blank', 'noopener,noreferrer');
+  }
+  window.openBinance = openBinance;
+
+  function playChime(){
+    if (!state.settings.soundEnabled) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC(), now = ctx.currentTime;
+      const tone = (f, s, d) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f, now+s);
+        g.gain.setValueAtTime(0.001, now+s);
+        g.gain.exponentialRampToValueAtTime(0.16, now+s+0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now+s+d);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now+s); o.stop(now+s+d+0.05);
+      };
+      tone(587, 0, 0.2); tone(880, 0.12, 0.28);
+      setTimeout(() => ctx.close().catch(()=>{}), 900);
+    } catch {}
+  }
+
+  function showToast(symbol, title, msg, logoUrl, binanceUrl){
+    const host = document.getElementById('toastHost');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    const src = state.logos[logoUrl] || '';
+    const av = src
+      ? `<img class="avatar" src="${src}" alt="${esc(symbol)}" />`
+      : `<span class="avatar" style="background:${avatarBg(symbol)}">${esc((symbol||'?')[0].toUpperCase())}</span>`;
+    el.innerHTML = `${av}<div style="flex:1;min-width:0">
+      <div style="display:flex;justify-content:space-between;gap:8px">
+        <span style="font-size:11px;font-weight:700;color:var(--gold)">${esc(title)}</span>
+        <span style="font-size:11px;color:var(--muted)" class="close-t">✕</span>
+      </div>
+      <div class="sym" style="margin-top:2px">${esc(symbol)}</div>
+      <div style="font-size:12px;color:var(--text);margin-top:2px;line-height:1.35">${esc(msg)}</div>
+      <div style="font-size:11px;color:var(--gold);margin-top:5px;font-weight:600">Tap to open ${esc(symbol)} on Binance Alpha ↗</div>
+    </div>`;
+    el.onclick = (e) => {
+      if (e.target.classList.contains('close-t')) { el.remove(); return; }
+      openBinance(binanceUrl);
+      el.remove();
+    };
+    host.prepend(el);
+    while (host.children.length > 3) host.lastChild.remove();
+    setTimeout(() => el.remove(), 9000);
+  }
+
+  // Logo loader queue (uses native bridge for zero CORS/403)
+  const logoQueue = new Set();
+  let logoBusy = false;
+  function queueLogo(url){
+    if (!url || !url.startsWith('https://') || state.logos[url] || logoQueue.has(url)) return;
+    if (!hasBridge()) { state.logos[url] = url; return; }
+    logoQueue.add(url);
+    if (!logoBusy) drainLogos();
+  }
+  function drainLogos(){
+    if (!logoQueue.size) { logoBusy = false; return; }
+    logoBusy = true;
+    const url = logoQueue.values().next().value;
+    logoQueue.delete(url);
+    setTimeout(() => {
+      try {
+        const uri = window.CoinBridge.fetchLogo(url);
+        if (uri) {
+          state.logos[url] = uri;
+          document.querySelectorAll(`img[data-logo="${url}"]`).forEach(img => { img.src = uri; img.style.display = 'inline-block'; });
+          document.querySelectorAll(`span[data-fallback="${url}"]`).forEach(sp => { sp.style.display = 'none'; });
+        }
+      } catch {}
+      drainLogos();
+    }, 25);
+  }
+
+  function avatarHtml(symbol, logoUrl, size=32){
+    const src = logoUrl && state.logos[logoUrl] ? state.logos[logoUrl] : '';
+    if (logoUrl && !src) queueLogo(logoUrl);
+    if (src) return `<img class="avatar" style="width:${size}px;height:${size}px" src="${src}" alt="${esc(symbol)}" />`;
+    const letter = esc((symbol||'?')[0].toUpperCase());
+    if (logoUrl) {
+      return `<img class="avatar" data-logo="${esc(logoUrl)}" style="width:${size}px;height:${size}px;display:none" alt="${esc(symbol)}" /><span class="avatar" data-fallback="${esc(logoUrl)}" style="width:${size}px;height:${size}px;background:${avatarBg(symbol)}">${letter}</span>`;
+    }
+    return `<span class="avatar" style="width:${size}px;height:${size}px;background:${avatarBg(symbol)}">${letter}</span>`;
+  }
+
+  async function apiGet(url){
+    if (hasBridge()) {
+      const txt = window.CoinBridge.httpGet(url);
+      return JSON.parse(txt);
+    }
+    const r = await fetch(url);
+    return r.json();
+  }
+
+  function calcRSI(closes, p=14){
+    if (closes.length < p + 1) return null;
+    let gains = 0, losses = 0;
+    for (let i = closes.length - p; i < closes.length; i++){
+      const d = closes[i] - closes[i-1];
+      if (d > 0) gains += d; else losses -= d;
+    }
+    const ag = gains / p, al = losses / p;
+    if (al === 0) return 100;
+    return Number((100 - 100 / (1 + ag / al)).toFixed(1));
+  }
+  function calcEMA(vals, p){
+    const k = 2 / (p + 1), out = [];
+    let prev = null;
+    for (let i=0;i<vals.length;i++){
+      if (i < p - 1) { out.push(null); continue; }
+      if (prev === null) prev = vals.slice(0, p).reduce((a,b)=>a+b,0)/p;
+      else prev = vals[i]*k + prev*(1-k);
+      out.push(prev);
+    }
+    return out;
+  }
+
+  async function refreshMarket(){
+    try {
+      const json = await apiGet(BINANCE_LIST);
+      if (json && json._error) throw new Error(json.message || ('HTTP ' + json.status));
+      const rows = Array.isArray(json.data) ? json.data : [];
+      const now = Date.now();
+      const coins = [];
+      const map = new Map();
+
+      for (const r of rows){
+        if (!r || !r.alphaId || r.offline) continue;
+        const price = Number(r.price) || 0;
+        if (price <= 0) continue;
+        const id = String(r.alphaId);
+        const vol = Number(r.volume24h) || 0;
+        const liq = Number(r.liquidity) || 0;
+        const pc24 = Number(r.percentChange24h) || 0;
+
+        let snap = state.snapshots[id] || [];
+        if (!snap.length || now - snap[snap.length-1].ts >= 15000){
+          snap.push({ ts: now, price });
+          if (snap.length > 20) snap.shift();
+          state.snapshots[id] = snap;
+        }
+        const ref5 = snap.find(p => now - p.ts >= 4*60*1000) || snap[0];
+        const ch5 = ref5 && ref5.price > 0 ? Number((((price - ref5.price)/ref5.price)*100).toFixed(2)) : 0;
+        const volRatio = liq > 0 ? Number(Math.min(12, Math.max(0.4, vol / Math.max(liq*0.8, 10000))).toFixed(2)) : 1;
+
+        const c = {
+          id, symbol: String(r.symbol || id), name: String(r.name || r.symbol || id),
+          chain: String(r.chainName || ''), contractAddress: String(r.contractAddress || ''),
+          logo: String(r.iconUrl || ''), price, change24h: Number(pc24.toFixed(2)),
+          change5m: ch5, volume24h: vol, liquidity: liq, marketCap: Number(r.marketCap) || 0,
+          high24h: Number(r.priceHigh24h) || price, low24h: Number(r.priceLow24h) || price,
+          volumeRatio: volRatio,
+          url: alphaUrl(r.chainName, r.contractAddress)
+        };
+        coins.push(c); map.set(id, c);
+      }
+
+      coins.sort((a,b) => b.volume24h - a.volume24h);
+      state.coins = coins;
+      state.coinMap = map;
+      state.lastSync = now;
+      state.error = '';
+
+      const gainers = coins.filter(c => c.change24h > 0).length;
+      const pulse = coins.length ? Math.round((gainers / coins.length)*100) : 50;
+      const pLbl = pulse >= 60 ? 'Bull' : pulse <= 40 ? 'Fear' : 'Neutral';
+      document.getElementById('statusDot').className = 'brand-dot';
+      const pp = document.getElementById('pulsePill');
+      pp.textContent = `Pulse ${pulse} · ${pLbl}`;
+      pp.style.color = pulse >= 55 ? 'var(--bull)' : pulse <= 45 ? 'var(--bear)' : 'var(--gold)';
+
+      await evaluateAlerts();
+      if (!state.activeDetailId) render();
+    } catch (e){
+      state.error = String(e.message || e);
+      document.getElementById('statusDot').className = 'brand-dot err';
+      if (!state.coins.length) render();
+    }
+  }
+
+  async function ensurePairMap(){
+    if (Object.keys(state.pairMap).length) return state.pairMap;
+    try {
+      const json = await apiGet(BINANCE_INFO);
+      const syms = (json && json.data && json.data.symbols) || [];
+      for (const s of syms){
+        if (!s || !s.baseAsset || !s.symbol) continue;
+        if (!state.pairMap[s.baseAsset] || s.quoteAsset === 'USDT') state.pairMap[s.baseAsset] = s.symbol;
+      }
+    } catch {}
+    return state.pairMap;
+  }
+
+  async function fetchKlines(coinId, tf='1h', limit=80){
+    const pm = await ensurePairMap();
+    const pair = pm[coinId] || (coinId + 'USDT');
+    const url = `${BINANCE_KLINES}?symbol=${encodeURIComponent(pair)}&interval=${encodeURIComponent(tf)}&limit=${limit}`;
+    const json = await apiGet(url);
+    const rows = Array.isArray(json && json.data) ? json.data : [];
+    return rows.map(r => ({
+      time: Number(r[0]), open: Number(r[1]), high: Number(r[2]),
+      low: Number(r[3]), close: Number(r[4]), vol: Number(r[5])
+    })).filter(k => k.close > 0);
+  }
+
+  function fireAlert(alert, coin, msg){
+    const now = Date.now();
+    alert.lastTriggeredAt = now;
+    alert.triggerCount = (alert.triggerCount || 0) + 1;
+    if (alert.mode === 'once') alert.enabled = false;
+    store.set('alerts', state.alerts);
+
+    const rec = {
+      id: now + Math.floor(Math.random()*999),
+      coinId: coin.id, symbol: coin.symbol, name: coin.name, logo: coin.logo,
+      binanceUrl: coin.url, conditionType: alert.conditionType, message: msg,
+      triggerPrice: coin.price, createdAt: now
+    };
+    state.history.unshift(rec);
+    state.history = state.history.slice(0, 200);
+    store.set('history', state.history);
+
+    playChime();
+    showToast(coin.symbol, 'Coin Dekho Alert', msg, coin.logo, coin.url);
+    if (hasBridge()) window.CoinBridge.notify(`${coin.symbol} — Coin Dekho Alert`, msg, coin.url);
+
+    if (state.settings.telegramEnabled && state.settings.telegramBotToken && state.settings.telegramChatId && hasBridge()){
+      const html = `<b>Coin Dekho Alert</b>\n<b>${coin.symbol}</b> (${coin.name})\n${msg}\nPrice: <code>${fmtPrice(coin.price)}</code> | 24h: ${fmtPct(coin.change24h)}\n<a href="${coin.url}">Open ${coin.symbol} on Binance Alpha ↗</a>`;
+      setTimeout(() => { try { window.CoinBridge.sendTelegram(state.settings.telegramBotToken, state.settings.telegramChatId, html); } catch {} }, 10);
+    }
+  }
+
+  async function evaluateAlerts(){
+    const now = Date.now();
+    for (const a of state.alerts){
+      if (!a.enabled) continue;
+      const c = state.coinMap.get(a.coinId);
+      if (!c) continue;
+      const cd = Math.max(1, Number(a.cooldownMinutes) || 15) * 60000;
+      if (a.lastTriggeredAt && now - a.lastTriggeredAt < cd) continue;
+      const t = Number(a.threshold) || 0;
+      let hit = false, msg = '';
+
+      if (a.conditionType === 'price_above' && c.price >= t){ hit = true; msg = `${c.symbol} rose above ${fmtPrice(t)} (now ${fmtPrice(c.price)})`; }
+      else if (a.conditionType === 'price_below' && c.price <= t){ hit = true; msg = `${c.symbol} dropped below ${fmtPrice(t)} (now ${fmtPrice(c.price)})`; }
+      else if (a.conditionType === 'pct_up' && c.change24h >= t){ hit = true; msg = `${c.symbol} up ${fmtPct(c.change24h)} (target +${t}%)`; }
+      else if (a.conditionType === 'pct_down' && c.change24h <= -Math.abs(t)){ hit = true; msg = `${c.symbol} down ${fmtPct(c.change24h)} (target -${Math.abs(t)}%)`; }
+      else if (a.conditionType === 'volume_spike' && c.volumeRatio >= t){ hit = true; msg = `${c.symbol} volume spike ${c.volumeRatio}× (target ${t}×)`; }
+      else if (a.conditionType === 'rsi_above' || a.conditionType === 'rsi_below'){
+        try {
+          const kl = await fetchKlines(c.id, a.timeframe || '1h', 40);
+          const rsi = calcRSI(kl.map(k => k.close), 14);
+          if (rsi !== null && a.conditionType === 'rsi_above' && rsi >= t){ hit = true; msg = `${c.symbol} RSI(${a.timeframe||'1h'}) reached ${rsi} (≥ ${t})`; }
+          if (rsi !== null && a.conditionType === 'rsi_below' && rsi <= t){ hit = true; msg = `${c.symbol} RSI(${a.timeframe||'1h'}) dropped to ${rsi} (≤ ${t})`; }
+        } catch {}
+      }
+      if (hit) fireAlert(a, c, msg);
+    }
+  }
+
+  function renderSparkline(id, up){
+    const arr = (state.snapshots[id] || []).map(p => p.price);
+    const pts = arr.length >= 2 ? arr : (up ? [1,1.01,1.005,1.02] : [1.02,1.01,1.015,1]);
+    const min = Math.min(...pts), max = Math.max(...pts), span = (max-min)||1;
+    const w=56, h=20;
+    const d = pts.map((v,i) => `${((i/(pts.length-1))*w).toFixed(1)},${(h-2-((v-min)/span)*(h-4)).toFixed(1)}`).join(' ');
+    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="${up?'#0ECB81':'#F6465D'}" stroke-width="1.8" stroke-linecap="round" points="${d}"/></svg>`;
+  }
+
+  function condLabel(t){
+    return {
+      price_above:'Price Above ($)', price_below:'Price Below ($)',
+      pct_up:'24h Rise (+%)', pct_down:'24h Drop (-%)',
+      volume_spike:'Volume Spike (×)', rsi_above:'RSI(14) ≥', rsi_below:'RSI(14) ≤'
+    }[t] || t;
+  }
+
+  function renderDashboard(){
+    const coins = state.coins;
+    const gainers = coins.filter(c=>c.change24h>0).length;
+    const losers = coins.filter(c=>c.change24h<0).length;
+    const activeAlerts = state.alerts.filter(a=>a.enabled).length;
+    const trig24 = state.history.filter(h => Date.now() - h.createdAt < 86400000).length;
+    const topVol = coins.slice(0, 8);
+    const topGain = [...coins].sort((a,b)=>b.change24h-a.change24h).slice(0,5);
+    const topLose = [...coins].sort((a,b)=>a.change24h-b.change24h).slice(0,5);
+
+    return `
+      ${state.error ? `<div class="card" style="border-color:var(--bear);color:var(--bear);font-size:12px">Feed warning: ${esc(state.error)}</div>` : ''}
+      <div class="grid-2">
+        <div class="card" style="margin:0"><div class="kpi-label">Active Alerts</div><div class="kpi-val gold">${activeAlerts}</div><div class="kpi-sub">Saved on device</div></div>
+        <div class="card" style="margin:0"><div class="kpi-label">Triggered (24h)</div><div class="kpi-val">${trig24}</div><div class="kpi-sub">${state.history.length} total logs</div></div>
+        <div class="card" style="margin:0"><div class="kpi-label">Live Pairs</div><div class="kpi-val">${coins.length || '—'}</div><div class="kpi-sub">${gainers}↑ / ${losers}↓</div></div>
+        <div class="card" style="margin:0"><div class="kpi-label">Watchlist</div><div class="kpi-val bull">${state.watchlist.length}</div><div class="kpi-sub">Pinned coins</div></div>
+      </div>
+
+      <div class="ticker">
+        ${topVol.map(c => `<div class="ticker-card" onclick="openCoinDetail('${esc(c.id)}')">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+            <div style="display:flex;align-items:center;gap:5px;min-width:0">${avatarHtml(c.symbol,c.logo,20)}<span class="sym" style="font-size:12px">${esc(c.symbol)}</span></div>
+          </div>
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:6px">
+            <div><div style="font-size:11px;font-family:ui-monospace,monospace;font-weight:700">${fmtPrice(c.price)}</div><div class="${c.change24h>=0?'bull':'bear'}" style="font-size:10px;font-weight:700">${fmtPct(c.change24h)}</div></div>
+            ${renderSparkline(c.id, c.change24h>=0)}
+          </div>
+        </div>`).join('')}
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>Top Gainers (24h)</span><span class="muted" onclick="setTab('markets')" style="color:var(--gold);cursor:pointer">See all →</span></div>
+        ${topGain.map(c => `<div class="row" onclick="openCoinDetail('${esc(c.id)}')">
+          <div class="row-left">${avatarHtml(c.symbol,c.logo)}<div style="min-width:0"><div class="sym">${esc(c.symbol)}</div><div class="sub">${esc(c.name)}</div></div></div>
+          <div class="num"><div style="font-size:13px;font-weight:700">${fmtPrice(c.price)}</div><div class="bull" style="font-size:11px;font-weight:700">${fmtPct(c.change24h)}</div></div>
+        </div>`).join('') || '<div class="muted">Loading live Binance Alpha data...</div>'}
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>Top Losers (24h)</span><span class="muted" onclick="setTab('markets')" style="color:var(--gold);cursor:pointer">See all →</span></div>
+        ${topLose.map(c => `<div class="row" onclick="openCoinDetail('${esc(c.id)}')">
+          <div class="row-left">${avatarHtml(c.symbol,c.logo)}<div style="min-width:0"><div class="sym">${esc(c.symbol)}</div><div class="sub">${esc(c.name)}</div></div></div>
+          <div class="num"><div style="font-size:13px;font-weight:700">${fmtPrice(c.price)}</div><div class="bear" style="font-size:11px;font-weight:700">${fmtPct(c.change24h)}</div></div>
+        </div>`).join('') || '<div class="muted">Loading...</div>'}
+      </div>
+    `;
+  }
+
+  function renderMarkets(){
+    const q = state.search.trim().toLowerCase();
+    const chains = ['ALL', ...Array.from(new Set(state.coins.map(c=>c.chain).filter(Boolean))).sort()];
+    const list = state.coins
+      .filter(c => state.chain==='ALL' || c.chain===state.chain)
+      .filter(c => state.move==='all' || (state.move==='gainers' ? c.change24h>0 : c.change24h<0))
+      .filter(c => !q || c.symbol.toLowerCase().includes(q) || c.name.toLowerCase().includes(q))
+      .sort((a,b) => (b[state.sortKey]||0) - (a[state.sortKey]||0));
+
+    return `
+      <div class="card">
+        <input class="input" placeholder="Search coin symbol or name..." value="${esc(state.search)}" oninput="updateSearch(this.value)" />
+        <div class="chips" style="margin-top:10px;margin-bottom:0">
+          ${['all','gainers','losers'].map(m => `<button class="chip ${state.move===m?'active':''}" onclick="setMove('${m}')">${m==='all'?'All':m==='gainers'?'Gainers':'Losers'}</button>`).join('')}
+          <select class="input" style="width:auto;padding:5px 9px;font-size:12px" onchange="setChain(this.value)">
+            ${chains.map(ch => `<option value="${esc(ch)}" ${state.chain===ch?'selected':''}>${ch==='ALL'?'All Chains':esc(ch)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title"><span>Live Pairs (${list.length})</span><span class="muted">Tap coin for chart</span></div>
+        ${list.slice(0, 80).map(c => `<div class="row" onclick="openCoinDetail('${esc(c.id)}')">
+          <div class="row-left">${avatarHtml(c.symbol,c.logo)}<div style="min-width:0"><div class="sym">${esc(c.symbol)} <span class="badge">${esc(c.chain||'Alpha')}</span></div><div class="sub">Vol ${fmtUsd(c.volume24h)}</div></div></div>
+          <div class="num" style="margin-right:4px"><div style="font-size:13px;font-weight:700">${fmtPrice(c.price)}</div><div class="${c.change24h>=0?'bull':'bear'}" style="font-size:11px;font-weight:700">${fmtPct(c.change24h)}</div></div>
+          <button class="btn btn-sec btn-sm" onclick="event.stopPropagation();openNewAlertModal('${esc(c.id)}')">🔔</button>
+        </div>`).join('')}
+      </div>
+    `;
+  }
+
+  function renderAlerts(){
+    return `
+      <div class="card">
+        <div class="section-title"><span>Your Alert Rules (${state.alerts.length})</span><button class="btn btn-gold btn-sm" onclick="openNewAlertModal()">+ New</button></div>
+        ${state.alerts.map((a,i) => {
+          const c = state.coinMap.get(a.coinId);
+          return `<div class="row" style="cursor:default">
+            <div class="row-left" onclick="openCoinDetail('${esc(a.coinId)}')" style="cursor:pointer">${avatarHtml(a.symbol,c?c.logo:'')}<div>
+              <div class="sym">${esc(a.symbol)} · ${condLabel(a.conditionType)} <span class="gold">${a.threshold}</span></div>
+              <div class="sub">${a.mode==='once'?'One-time':'Recurring'} · cd ${a.cooldownMinutes}m${a.note?' · '+esc(a.note):''}</div>
+            </div></div>
+            <div style="display:flex;gap:5px">
+              <button class="btn btn-sm ${a.enabled?'btn-sec':'btn-red'}" onclick="toggleAlert(${i})">${a.enabled?'ON':'OFF'}</button>
+              <button class="btn btn-red btn-sm" onclick="deleteAlert(${i})">✕</button>
+            </div>
+          </div>`;
+        }).join('') || '<div class="muted">No alerts created yet. Tap <strong>+ New</strong> to add a price, %, volume, or RSI alert.</div>'}
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>Triggered History (${state.history.length})</span>${state.history.length?`<button class="btn btn-sec btn-sm" onclick="clearHistory()">Clear</button>`:''}</div>
+        ${state.history.slice(0,50).map(h => `<div class="row" onclick="openBinance('${esc(h.binanceUrl)}')">
+          <div class="row-left">${avatarHtml(h.symbol,h.logo,28)}<div style="min-width:0">
+            <div class="sym">${esc(h.message)}</div>
+            <div class="sub">${fmtPrice(h.triggerPrice)} · ${relTime(h.createdAt)} · <span class="gold">Binance ↗</span></div>
+          </div></div>
+        </div>`).join('') || '<div class="muted">Triggered alerts appear here automatically. Tap any row to open that coin in Binance.</div>'}
+      </div>
+    `;
+  }
+
+  function renderWatchlist(){
+    return `
+      <div class="card">
+        <div class="section-title"><span>Pinned Watchlist (${state.watchlist.length})</span></div>
+        ${state.watchlist.map((w,i) => {
+          const c = state.coinMap.get(w.coinId);
+          return `<div class="row" onclick="openCoinDetail('${esc(w.coinId)}')">
+            <div class="row-left">${avatarHtml(w.symbol,(c&&c.logo)||w.logo)}<div style="min-width:0">
+              <div class="sym">${esc(w.symbol)}</div>
+              <div class="sub">${w.entryZone?'Entry: '+esc(w.entryZone)+' ':''}${w.exitZone?'Exit: '+esc(w.exitZone):esc(w.name)}</div>
+            </div></div>
+            <div class="num"><div style="font-size:13px;font-weight:700">${c?fmtPrice(c.price):'—'}</div><div class="${c&&c.change24h>=0?'bull':'bear'}" style="font-size:11px;font-weight:700">${c?fmtPct(c.change24h):'—'}</div></div>
+            <button class="btn btn-red btn-sm" onclick="event.stopPropagation();removeWatch(${i})">✕</button>
+          </div>`;
+        }).join('') || '<div class="muted">Tap any coin on Home or Markets and press <strong>★ Watch</strong> to pin it here.</div>'}
+      </div>
+    `;
+  }
+
+  function renderSettings(){
+    const s = state.settings;
+    const srv = hasBridge() ? window.CoinBridge.getServerUrl() : '';
+    return `
+      <div class="card">
+        <div class="section-title"><span>App Preferences</span></div>
+        <div class="field"><label>Theme</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button class="btn ${s.theme==='dark'?'btn-gold':'btn-sec'}" onclick="setTheme('dark')">Dark</button>
+            <button class="btn ${s.theme==='light'?'btn-gold':'btn-sec'}" onclick="setTheme('light')">Light</button>
+          </div>
+        </div>
+        <div class="field"><label>Auto-Refresh Speed</label>
+          <select class="input" onchange="updateSetting('pollSec', Number(this.value))">
+            ${[10,20,30,60].map(v => `<option value="${v}" ${Number(s.pollSec)===v?'selected':''}>Every ${v} seconds</option>`).join('')}
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-sec" onclick="testPopup()">🔔 Test Pop-Up + Binance Link</button>
+          <button class="btn btn-sec" onclick="toggleSound()">${s.soundEnabled?'🔊 Sound ON':'🔇 Sound OFF'}</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>Telegram Alerts (Optional)</span></div>
+        <div class="field"><label>Bot Token</label><input class="input" value="${esc(s.telegramBotToken)}" onchange="updateSetting('telegramBotToken', this.value)" placeholder="123456:ABC..." /></div>
+        <div class="field"><label>Chat ID</label><input class="input" value="${esc(s.telegramChatId)}" onchange="updateSetting('telegramChatId', this.value)" placeholder="e.g. 987654321" /></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" ${s.telegramEnabled?'checked':''} onchange="updateSetting('telegramEnabled', this.checked)" /> Enabled</label>
+          <button class="btn btn-sec btn-sm" style="margin-left:auto" onclick="testTelegram()">Test Telegram</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>Move to Server Anytime</span><span class="badge gold">${srv?'Server':'Standalone'}</span></div>
+        <div class="muted" style="margin-bottom:10px">You are running <strong>100% Standalone</strong> ($0 forever, never expires). Whenever you buy a VPS later, export your backup and paste your server URL here:</div>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <button class="btn btn-sec" style="flex:1" onclick="exportBackup()">Export Backup JSON</button>
+        </div>
+        <div class="field"><label>VPS / Live Server URL</label><input id="srvUrlInput" class="input" value="${esc(srv)}" placeholder="https://your-server.com" /></div>
+        <button class="btn btn-gold" style="width:100%" onclick="switchServer()">Switch to Live Server</button>
+      </div>
+    `;
+  }
+
+  function render(){
+    const app = document.getElementById('app');
+    if (state.tab==='dashboard') app.innerHTML = renderDashboard();
+    else if (state.tab==='markets') app.innerHTML = renderMarkets();
+    else if (state.tab==='alerts') app.innerHTML = renderAlerts();
+    else if (state.tab==='watchlist') app.innerHTML = renderWatchlist();
+    else if (state.tab==='settings') app.innerHTML = renderSettings();
+  }
+
+  // Modal helpers
+  function closeModal(){ state.activeDetailId = null; document.getElementById('modalRoot').innerHTML = ''; }
+  window.closeModal = closeModal;
+
+  window.setTab = (t) => {
+    state.tab = t;
+    document.querySelectorAll('nav.bottom button').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + t).classList.add('active');
+    render();
+    window.scrollTo(0, 0);
+  };
+  window.updateSearch = (v) => { state.search = v; render(); };
+  window.setMove = (m) => { state.move = m; render(); };
+  window.setChain = (c) => { state.chain = c; render(); };
+  window.setTheme = (t) => { state.settings.theme = t; store.set('settings', state.settings); document.documentElement.setAttribute('data-theme', t); render(); };
+  window.updateSetting = (k, v) => { state.settings[k] = v; store.set('settings', state.settings); if (k==='pollSec') restartTimer(); };
+  window.toggleSound = () => { state.settings.soundEnabled = !state.settings.soundEnabled; store.set('settings', state.settings); render(); };
+  window.toggleAlert = (i) => { state.alerts[i].enabled = !state.alerts[i].enabled; store.set('alerts', state.alerts); render(); };
+  window.deleteAlert = (i) => { state.alerts.splice(i,1); store.set('alerts', state.alerts); render(); };
+  window.clearHistory = () => { if (confirm('Clear triggered alert history?')){ state.history = []; store.set('history', []); render(); } };
+  window.removeWatch = (i) => { state.watchlist.splice(i,1); store.set('watchlist', state.watchlist); render(); };
+
+  window.testPopup = () => {
+    const c = state.coins[0] || { symbol:'BTC', name:'Bitcoin', logo:'', price:95000, url:'https://www.binance.com/en/alpha' };
+    const msg = `${c.symbol} live at ${fmtPrice(c.price)}. Tap to open on Binance Alpha!`;
+    playChime();
+    showToast(c.symbol, 'Test Pop-Up Alert', msg, c.logo, c.url);
+    if (hasBridge()) window.CoinBridge.notify(`${c.symbol} — Coin Dekho`, msg, c.url);
+  };
+
+  window.testTelegram = () => {
+    if (!hasBridge()) { alert('Telegram direct test works inside the Android app.'); return; }
+    const s = state.settings;
+    const res = JSON.parse(window.CoinBridge.sendTelegram(s.telegramBotToken, s.telegramChatId, '<b>Coin Dekho Standalone Connected</b>\nAlerts are live!'));
+    alert(res.ok ? 'Telegram test sent!' : ('Failed: ' + (res.description || res.error || 'Unknown')));
+  };
+
+  window.exportBackup = () => {
+    const payload = JSON.stringify({
+      version: '2.0',
+      exportedAt: new Date().toISOString(),
+      alerts: state.alerts,
+      watchlist: state.watchlist,
+      settings: state.settings
+    }, null, 2);
+    if (hasBridge()) window.CoinBridge.shareText('Coin Dekho Backup JSON', payload);
+    else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([payload], { type:'application/json' }));
+      a.download = 'coindekho-backup.json';
+      a.click();
+    }
+  };
+
+  window.switchServer = () => {
+    const url = (document.getElementById('srvUrlInput').value || '').trim();
+    if (!url) { alert('Enter your live server URL (e.g. https://your-server.com).'); return; }
+    if (hasBridge()) window.CoinBridge.setServerUrl(url);
+    else alert('Server switching is available inside the Android APK.');
+  };
+
+  window.openNewAlertModal = (presetId) => {
+    const opts = state.coins.map(c => `<option value="${esc(c.id)}" ${c.id===presetId?'selected':''}>${esc(c.symbol)} (${fmtPrice(c.price)})</option>`).join('');
+    document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <div class="section-title"><span>Create Alert Rule</span><button class="btn btn-sec btn-sm" onclick="closeModal()">✕</button></div>
+        <div class="field"><label>Coin</label><select id="naCoin" class="input">${opts}</select></div>
+        <div class="field"><label>Condition</label>
+          <select id="naCond" class="input">
+            <option value="price_above">Price Above ($)</option>
+            <option value="price_below">Price Below ($)</option>
+            <option value="pct_up">24h Rise (+%)</option>
+            <option value="pct_down">24h Drop (-%)</option>
+            <option value="volume_spike">Volume Spike (×)</option>
+            <option value="rsi_above">RSI(14) Above</option>
+            <option value="rsi_below">RSI(14) Below</option>
+          </select>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px">
+          <div class="field" style="margin:0"><label>Target Value</label><input id="naThresh" class="input" type="number" step="any" placeholder="e.g. 0.25" /></div>
+          <div class="field" style="margin:0"><label>Cooldown (min)</label><input id="naCd" class="input" type="number" value="15" /></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px">
+          <div class="field" style="margin:0"><label>Mode</label><select id="naMode" class="input"><option value="recurring">Recurring</option><option value="once">One-time</option></select></div>
+          <div class="field" style="margin:0"><label>Timeframe (RSI)</label><select id="naTf" class="input"><option value="15m">15m</option><option value="1h" selected>1h</option><option value="4h">4h</option></select></div>
+        </div>
+        <div class="field"><label>Note (optional)</label><input id="naNote" class="input" placeholder="e.g. Watch breakout" /></div>
+        <button class="btn btn-gold" style="width:100%" onclick="saveNewAlert()">Save Alert</button>
+      </div>
+    </div>`;
+  };
+
+  window.saveNewAlert = () => {
+    const cid = document.getElementById('naCoin').value;
+    const c = state.coinMap.get(cid);
+    const thresh = Number(document.getElementById('naThresh').value);
+    if (!c || !thresh || thresh <= 0) { alert('Enter a valid target value.'); return; }
+    state.alerts.unshift({
+      id: Date.now(), coinId: c.id, symbol: c.symbol, name: c.name,
+      conditionType: document.getElementById('naCond').value,
+      threshold: thresh, timeframe: document.getElementById('naTf').value,
+      mode: document.getElementById('naMode').value,
+      cooldownMinutes: Number(document.getElementById('naCd').value) || 15,
+      note: document.getElementById('naNote').value || '',
+      enabled: true, triggerCount: 0, lastTriggeredAt: null
+    });
+    store.set('alerts', state.alerts);
+    closeModal();
+    evaluateAlerts();
+    render();
+  };
+
+  window.toggleWatch = (cid) => {
+    const idx = state.watchlist.findIndex(w => w.coinId === cid);
+    if (idx >= 0) state.watchlist.splice(idx, 1);
+    else {
+      const c = state.coinMap.get(cid);
+      if (c) state.watchlist.unshift({ coinId:c.id, symbol:c.symbol, name:c.name, chain:c.chain, logo:c.logo, entryZone:'', exitZone:'' });
+    }
+    store.set('watchlist', state.watchlist);
+    openCoinDetail(cid);
+  };
+
+  function drawChart(klines){
+    const cv = document.getElementById('detailCanvas');
+    if (!cv || !klines.length) return;
+    const ctx = cv.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const W = cv.clientWidth || 320, H = 220;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0,0,W,H);
+
+    const view = klines.slice(-60);
+    const hi = Math.max(...view.map(k=>k.high));
+    const lo = Math.min(...view.map(k=>k.low));
+    const range = (hi - lo) || 1;
+    const padY = 14, ch = H - padY*2;
+    const y = v => padY + ch - ((v - lo)/range)*ch;
+    const step = W / view.length;
+
+    // Candlesticks
+    view.forEach((k,i) => {
+      const x = i*step + step/2;
+      const up = k.close >= k.open;
+      ctx.strokeStyle = ctx.fillStyle = up ? '#0ECB81' : '#F6465D';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, y(k.high)); ctx.lineTo(x, y(k.low)); ctx.stroke();
+      const top = y(Math.max(k.open, k.close)), bot = y(Math.min(k.open, k.close));
+      ctx.fillRect(x - step*0.32, top, Math.max(2, step*0.64), Math.max(1.5, bot-top));
+    });
+
+    // EMA 20
+    const closes = klines.map(k=>k.close);
+    const ema20 = calcEMA(closes, 20).slice(-60);
+    ctx.strokeStyle = '#F0B90B'; ctx.lineWidth = 1.4; ctx.beginPath();
+    ema20.forEach((v,i) => { if (v===null) return; const x=i*step+step/2; if(i===0||ema20[i-1]===null) ctx.moveTo(x,y(v)); else ctx.lineTo(x,y(v)); });
+    ctx.stroke();
+
+    // Price label
+    ctx.fillStyle = '#848e9c'; ctx.font = '10px ui-monospace, monospace';
+    ctx.fillText(fmtPrice(hi), 6, 12);
+    ctx.fillText(fmtPrice(lo), 6, H-4);
+  }
+
+  window.openCoinDetail = async (cid, tf) => {
+    const c = state.coinMap.get(cid);
+    if (!c) return;
+    state.activeDetailId = cid;
+    if (tf) state.detailTf = tf;
+    const watched = state.watchlist.some(w => w.coinId === cid);
+
+    document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div style="display:flex;align-items:center;gap:10px">${avatarHtml(c.symbol,c.logo,38)}<div><div style="font-size:18px;font-weight:800">${esc(c.symbol)} <span class="badge">${esc(c.chain||'Alpha')}</span></div><div class="sub">${esc(c.name)}</div></div></div>
+          <button class="btn btn-sec btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:12px">
+          <div style="font-size:24px;font-weight:800;font-family:ui-monospace,monospace">${fmtPrice(c.price)}</div>
+          <div class="${c.change24h>=0?'bull':'bear'}" style="font-size:14px;font-weight:700">${fmtPct(c.change24h)} (24h)</div>
+        </div>
+        <div class="chips">${['15m','1h','4h','1d'].map(t => `<button class="chip ${state.detailTf===t?'active':''}" onclick="openCoinDetail('${esc(cid)}','${t}')">${t}</button>`).join('')}</div>
+        <canvas id="detailCanvas" class="chart"></canvas>
+        <div class="grid-2" style="margin-top:10px">
+          <div class="card" style="margin:0;padding:9px"><div class="kpi-label">24h Volume</div><div style="font-weight:700;font-family:ui-monospace,monospace">${fmtUsd(c.volume24h)}</div></div>
+          <div class="card" style="margin:0;padding:9px"><div class="kpi-label">Market Cap</div><div style="font-weight:700;font-family:ui-monospace,monospace">${c.marketCap?fmtUsd(c.marketCap):'—'}</div></div>
+        </div>
+        <div id="detailRsi" class="muted" style="margin:8px 0">Loading live chart & RSI(14)...</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+          <button class="btn btn-gold btn-sm" onclick="openBinance('${esc(c.url)}')">Binance ↗</button>
+          <button class="btn btn-sec btn-sm" onclick="toggleWatch('${esc(cid)}')">${watched?'★ Saved':'☆ Watch'}</button>
+          <button class="btn btn-sec btn-sm" onclick="openNewAlertModal('${esc(cid)}')">🔔 Alert</button>
+        </div>
+      </div>
+    </div>`;
+
+    try {
+      const kl = await fetchKlines(cid, state.detailTf, 80);
+      drawChart(kl);
+      const rsi = calcRSI(kl.map(k=>k.close), 14);
+      const el = document.getElementById('detailRsi');
+      if (el) el.textContent = rsi !== null ? `RSI (14) on ${state.detailTf}: ${rsi} ${rsi>=70?'(Overbought)':rsi<=30?'(Oversold)':'(Neutral)'} · Yellow line = EMA 20` : 'Chart loaded';
+    } catch {
+      const el = document.getElementById('detailRsi');
+      if (el) el.textContent = 'Chart unavailable for this token right now.';
+    }
+  };
+
+  let timer = null;
+  function restartTimer(){
+    if (timer) clearInterval(timer);
+    timer = setInterval(refreshMarket, Math.max(10, Number(state.settings.pollSec)||20)*1000);
+  }
+
+  render();
+  refreshMarket();
+  restartTimer();
+})();
+</script>
+</body>
+</html>
